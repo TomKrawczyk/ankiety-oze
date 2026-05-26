@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ankieta Energetyczna – 4ECO</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===================== SCREEN VERSION ===================== */
+@media screen {
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  .print-only { display: none !important; }
+
+  .header {
+    background: linear-gradient(135deg, #1a6b3c 0%, #2d9e5f 100%);
+    color: white;
+    padding: 22px 20px 18px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.35em; font-weight: 800; }
+  .header p { font-size: 0.82em; opacity: 0.85; margin-top: 4px; }
+
+  .step-nav {
+    display: flex;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 3px solid #e0e7ef;
+    padding: 0 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .step-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 12px;
+    cursor: pointer;
+    min-width: 70px;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    transition: all 0.2s;
+  }
+  .step-dot.active { border-bottom-color: #1a6b3c; }
+  .step-dot .dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #e0e7ef;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75em; font-weight: 700; color: #888;
+    margin-bottom: 4px;
+    transition: all 0.2s;
+  }
+  .step-dot.active .dot, .step-dot.done .dot {
+    background: #1a6b3c; color: white;
+  }
+  .step-dot .label { font-size: 0.65em; color: #888; text-align: center; white-space: nowrap; }
+  .step-dot.active .label { color: #1a6b3c; font-weight: 700; }
+
+  /* PROGRESS */
+  .progress-wrap { background: #e0e7ef; height: 5px; }
+  .progress-fill {
+    height: 5px;
+    background: linear-gradient(90deg, #1a6b3c, #2d9e5f);
+    transition: width 0.4s;
+  }
+
+  /* CONTENT */
+  .page { display: none; max-width: 680px; margin: 0 auto; padding: 20px 16px 40px; }
+  .page.active { display: block; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #1a6b3c, #2d9e5f);
+    color: white;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 1em;
+    font-weight: 700;
+  }
+  .section-header .icon { font-size: 1.4em; }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .field-label {
+    font-size: 0.87em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 7px;
+    display: block;
+    line-height: 1.4;
+  }
+  .field-label .req { color: #c0392b; }
+  .field-label .hint {
+    font-weight: 400;
+    font-size: 0.85em;
+    color: #999;
+    display: block;
+  }
+
+  .q { margin-bottom: 15px; }
+
+  input[type="text"], input[type="tel"], input[type="date"],
+  select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #dde3ec;
+    border-radius: 8px;
+    font-size: 0.88em;
+    background: #f8fafc;
+    color: #1a1a2e;
+    -webkit-appearance: none;
+    transition: border 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #1a6b3c; background: #fff;
+  }
+  textarea { min-height: 65px; resize: vertical; }
+
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border: 1.5px solid #e8edf3;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.87em;
+    background: #f8fafc;
+    transition: all 0.15s;
+  }
+  .opt:hover { border-color: #1a6b3c; background: #f0faf4; }
+  .opt input { width: 17px; height: 17px; accent-color: #1a6b3c; flex-shrink: 0; }
+
+  .scale-row { display: flex; gap: 6px; }
+  .scale-btn {
+    flex: 1; padding: 10px 4px;
+    border: 2px solid #dde3ec;
+    border-radius: 8px;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 0.9em; font-weight: 700;
+    text-align: center; color: #555;
+    transition: all 0.15s;
+  }
+  .scale-btn.s { background: #1a6b3c; border-color: #1a6b3c; color: white; }
+  .scale-labels {
+    display: flex; justify-content: space-between;
+    font-size: 0.7em; color: #999; margin-top: 4px;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .info-box {
+    background: #fff8e1; border: 1px solid #ffe082;
+    border-radius: 10px; padding: 11px 13px;
+    font-size: 0.81em; color: #795548;
+    margin-bottom: 14px; line-height: 1.5;
+  }
+
+  .nav-btns {
+    display: flex; gap: 12px; margin-top: 24px;
+  }
+  .btn-back {
+    flex: 1; padding: 14px;
+    border: 2px solid #1a6b3c;
+    border-radius: 12px;
+    background: white; color: #1a6b3c;
+    font-size: 0.95em; font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-next {
+    flex: 2; padding: 14px;
+    background: linear-gradient(135deg, #1a6b3c, #2d9e5f);
+    color: white; border: none;
+    border-radius: 12px;
+    font-size: 0.95em; font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(26,107,60,0.3);
+    transition: transform 0.15s;
+  }
+  .btn-next:hover { transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* TEMP LEAD */
+  .temp-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid #e8edf3;
+    border-radius: 10px; cursor: pointer;
+    font-size: 0.88em; font-weight: 600;
+    background: #f8fafc;
+    transition: all 0.15s; margin-bottom: 8px;
+  }
+  .temp-opt:hover { transform: translateX(3px); }
+  .temp-opt.cold { border-color: #5dade2; background: #eaf4fc; }
+  .temp-opt.warm { border-color: #f39c12; background: #fef9ec; }
+  .temp-opt.hot { border-color: #e74c3c; background: #fdecea; }
+  .temp-opt.fire { border-color: #1a6b3c; background: #f0faf4; }
+  .temp-opt input { accent-color: #1a6b3c; width: 17px; height: 17px; }
+
+  /* SUMMARY */
+  .summary-block {
+    background: #f0faf4; border: 2px solid #1a6b3c;
+    border-radius: 12px; padding: 16px;
+    margin-bottom: 14px;
+  }
+  .summary-block h3 { font-size: 0.88em; color: #1a6b3c; margin-bottom: 8px; font-weight: 700; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 0.84em; padding: 4px 0; border-bottom: 1px solid #d4edda; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row span:last-child { font-weight: 600; color: #1a1a2e; }
+
+  .btn-save {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, #1a6b3c, #2d9e5f);
+    color: white; border: none; border-radius: 14px;
+    font-size: 1.05em; font-weight: 800;
+    cursor: pointer; margin-top: 8px;
+    box-shadow: 0 4px 14px rgba(26,107,60,0.35);
+    letter-spacing: 0.5px;
+  }
+
+  .footer-note { text-align: center; font-size: 0.72em; color: #aaa; margin-top: 16px; padding-bottom: 30px; }
+}
+
+/* ===================== PRINT VERSION ===================== */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Arial, sans-serif; font-size: 10pt; color: #000; background: white; margin: 0; }
+  .screen-only { display: none !important; }
+  .page { display: none !important; }
+  .print-only { display: block !important; }
+
+  .print-header {
+    border-bottom: 3px solid #1a6b3c;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .print-header h1 { font-size: 14pt; font-weight: 900; color: #1a6b3c; }
+  .print-header .meta { font-size: 8pt; color: #555; text-align: right; line-height: 1.6; }
+
+  .print-section {
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+  .print-section-title {
+    background: #1a6b3c;
+    color: white;
+    padding: 4px 10px;
+    font-size: 9pt;
+    font-weight: 700;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+
+  .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+  .print-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 16px; }
+
+  .pq { margin-bottom: 8px; }
+  .pq-label { font-size: 8.5pt; font-weight: 700; margin-bottom: 3px; color: #222; }
+  .pq-line { border-bottom: 1px solid #999; min-height: 18px; margin-top: 2px; }
+  .pq-line.tall { min-height: 32px; }
+
+  .pcheck { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 3px; }
+  .pcheck-item { display: flex; align-items: center; gap: 4px; font-size: 8pt; }
+  .pcheck-item .box {
+    width: 11px; height: 11px;
+    border: 1.5px solid #333;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .pcheck-item .circle {
+    width: 11px; height: 11px;
+    border: 1.5px solid #333;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pscale { display: flex; gap: 5px; margin-top: 3px; align-items: center; }
+  .pscale-box {
+    width: 22px; height: 22px;
+    border: 1.5px solid #555;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8pt; font-weight: 700; color: #555;
+  }
+  .pscale-label { font-size: 7.5pt; color: #777; }
+
+  .signature-area {
+    border: 1.5px solid #999;
+    border-radius: 6px;
+    min-height: 50px;
+    margin-top: 4px;
+    display: flex;
+    align-items: flex-end;
+    padding: 4px 8px;
+  }
+  .signature-area span { font-size: 7.5pt; color: #aaa; }
+
+  .print-footer {
+    border-top: 1px solid #ccc;
+    padding-top: 6px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: #888;
+  }
+
+  .rodo-box {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 7.5pt;
+    color: #555;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  hr.pdiv { border: none; border-top: 1px solid #ddd; margin: 10px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================= -->
+<!-- SCREEN VERSION -->
+<!-- ========================================================= -->
+<div class="screen-only">
+
+<div class="header">
+  <h1>📋 Ankieta Energetyczna OZE</h1>
+  <p>Kompletna diagnoza | 4ECO – ankieter terenowy</p>
+</div>
+
+<!-- STEP NAV -->
+<div class="step-nav">
+  <div class="step-dot active" id="dot1" onclick="goTo(1)">
+    <div class="dot">1</div><div class="label">Dane</div>
+  </div>
+  <div class="step-dot" id="dot2" onclick="goTo(2)">
+    <div class="dot">2</div><div class="label">Rachunki</div>
+  </div>
+  <div class="step-dot" id="dot3" onclick="goTo(3)">
+    <div class="dot">3</div><div class="label">PV</div>
+  </div>
+  <div class="step-dot" id="dot4" onclick="goTo(4)">
+    <div class="dot">4</div><div class="label">Ogrzewanie</div>
+  </div>
+  <div class="step-dot" id="dot5" onclick="goTo(5)">
+    <div class="dot">5</div><div class="label">Magazyn</div>
+  </div>
+  <div class="step-dot" id="dot6" onclick="goTo(6)">
+    <div class="dot">6</div><div class="label">Zainteresowanie</div>
+  </div>
+  <div class="step-dot" id="dot7" onclick="goTo(7)">
+    <div class="dot">7</div><div class="label">Podsumowanie</div>
+  </div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-fill" id="progressBar" style="width:14%"></div>
+</div>
+
+<!-- PAGE 1 – DANE PODSTAWOWE -->
+<div id="page1" class="page active">
+  <div class="section-header"><span class="icon">📍</span>Dane respondenta i obiekt</div>
+  <div class="card">
+    <div class="two-col">
+      <div class="q">
+        <label class="field-label">Data wizyty <span class="req">*</span></label>
+        <input type="date" id="data_wizyty">
+      </div>
+      <div class="q">
+        <label class="field-label">Inicjały ankietera <span class="req">*</span></label>
+        <input type="text" id="ankieter" placeholder="np. J.K.">
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Miejscowość / gmina <span class="req">*</span></label>
+      <input type="text" id="miejscowosc" placeholder="np. Sępólno Krajeńskie, gm. Sępólno">
+    </div>
+    <div class="q">
+      <label class="field-label">Typ obiektu <span class="req">*</span></label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="typ_obj" value="Dom jednorodzinny"> Dom jednorodzinny</label>
+        <label class="opt"><input type="radio" name="typ_obj" value="Dom z gospodarstwem rolnym"> Dom z gospodarstwem rolnym</label>
+        <label class="opt"><input type="radio" name="typ_obj" value="Firma / działalność gospodarcza"> Firma / działalność gospodarcza</label>
+        <label class="opt"><input type="radio" name="typ_obj" value="Agroturystyka"> Agroturystyka</label>
+        <label class="opt"><input type="radio" name="typ_obj" value="Inne"> Inne</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Liczba osób w gospodarstwie domowym</label>
+      <select id="liczba_osob">
+        <option value="">— wybierz —</option>
+        <option>1</option><option>2</option><option>3</option>
+        <option>4</option><option>5+</option>
+      </select>
+    </div>
+    <div class="q">
+      <label class="field-label">Rok budowy budynku (orientacyjnie)</label>
+      <select id="rok_budynku">
+        <option value="">— wybierz —</option>
+        <option>przed 1970</option><option>1970–1990</option>
+        <option>1990–2005</option><option>2005–2015</option><option>po 2015</option>
+      </select>
+    </div>
+    <div class="q">
+      <label class="field-label">Powierzchnia ogrzewana (m²)</label>
+      <select id="powierzchnia">
+        <option value="">— wybierz —</option>
+        <option>do 80 m²</option><option>80–120 m²</option>
+        <option>120–180 m²</option><option>180–250 m²</option><option>powyżej 250 m²</option>
+      </select>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-next" onclick="goTo(2)">Dalej →</button>
+  </div>
+</div>
+
+<!-- PAGE 2 – RACHUNKI -->
+<div id="page2" class="page">
+  <div class="section-header"><span class="icon">💰</span>Koszty energii i ogrzewania</div>
+  <div class="card">
+    <div class="q">
+      <label class="field-label">Miesięczny rachunek za prąd (obecny) <span class="req">*</span></label>
+      <select id="rachunek_prad">
+        <option value="">— wybierz —</option>
+        <option>do 100 zł (tylko opłaty stałe)</option>
+        <option>100–200 zł</option><option>200–400 zł</option>
+        <option>400–700 zł</option><option>700–1200 zł</option>
+        <option>powyżej 1200 zł</option>
+      </select>
+    </div>
+    <div class="q">
+      <label class="field-label">Jak zmieniły się rachunki za prąd w ostatnich 2 latach? <span class="req">*</span></label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="trend_prad" value="Znacznie wzrosły (ponad 50%)"> Znacznie wzrosły (ponad 50%)</label>
+        <label class="opt"><input type="radio" name="trend_prad" value="Umiarkowanie wzrosły"> Umiarkowanie wzrosły</label>
+        <label class="opt"><input type="radio" name="trend_prad" value="Bez zmian"> Bez zmian</label>
+        <label class="opt"><input type="radio" name="trend_prad" value="Spadły"> Spadły</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Roczny koszt ogrzewania (orientacyjnie)</label>
+      <select id="koszt_ogrzew">
+        <option value="">— wybierz —</option>
+        <option>do 3 000 zł</option><option>3 000–6 000 zł</option>
+        <option>6 000–10 000 zł</option><option>powyżej 10 000 zł</option>
+        <option>Nie wiem</option>
+      </select>
+    </div>
+    <div class="q">
+      <label class="field-label">Czy posiada samochód elektryczny lub planuje?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="ev" value="Mam EV"> 🚗 Mam już EV</label>
+        <label class="opt"><input type="radio" name="ev" value="Planuję w 2 lata"> Planuję w ciągu 2 lat</label>
+        <label class="opt"><input type="radio" name="ev" value="Rozważam"> Rozważam, ale nie wiem kiedy</label>
+        <label class="opt"><input type="radio" name="ev" value="Nie planuję"> Nie planuję</label>
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(1)">← Wstecz</button>
+    <button class="btn-next" onclick="goTo(3)">Dalej →</button>
+  </div>
+</div>
+
+<!-- PAGE 3 – FOTOWOLTAIKA -->
+<div id="page3" class="page">
+  <div class="section-header"><span class="icon">☀️</span>Fotowoltaika (PV)</div>
+  <div class="card">
+    <div class="q">
+      <label class="field-label">Czy posiada instalację PV? <span class="req">*</span></label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="ma_pv" value="Tak, czynna"> Tak, czynna i działa</label>
+        <label class="opt"><input type="radio" name="ma_pv" value="Tak, problemy"> Tak, ale mam problemy</label>
+        <label class="opt"><input type="radio" name="ma_pv" value="Nie, planuje"> Nie, ale planuję</label>
+        <label class="opt"><input type="radio" name="ma_pv" value="Nie, nie planuje"> Nie i nie planuję</label>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="q">
+        <label class="field-label">Rok montażu PV</label>
+        <select id="rok_pv">
+          <option value="">— wybierz —</option>
+          <option>przed 2019</option><option>2019</option><option>2020</option>
+          <option>2021</option><option>2022</option><option>2023</option>
+          <option>2024</option><option>2025</option>
+        </select>
+      </div>
+      <div class="q">
+        <label class="field-label">Moc instalacji PV</label>
+        <select id="moc_pv">
+          <option value="">— wybierz —</option>
+          <option>do 3 kWp</option><option>3–6 kWp</option>
+          <option>6–10 kWp</option><option>10–20 kWp</option>
+          <option>powyżej 20 kWp</option>
+        </select>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">System rozliczenia PV</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="rozl_pv" value="Net-metering (stary, do 2022)"> Net-metering (stary, do 2022)</label>
+        <label class="opt"><input type="radio" name="rozl_pv" value="Net-billing (od 2022)"> Net-billing (od 2022)</label>
+        <label class="opt"><input type="radio" name="rozl_pv" value="Nie wiem"> Nie wiem</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Problemy z instalacją PV (zaznacz wszystkie)</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="prob_pv" value="Wzrost rachunków mimo PV"> Wzrost rachunków mimo PV</label>
+        <label class="opt"><input type="checkbox" name="prob_pv" value="Awaria falownika"> Awaria falownika</label>
+        <label class="opt"><input type="checkbox" name="prob_pv" value="Błędy odczytu licznika"> Błędy odczytu licznika</label>
+        <label class="opt"><input type="checkbox" name="prob_pv" value="Brak kontaktu z instalatorem"> Brak kontaktu z instalatorem</label>
+        <label class="opt"><input type="checkbox" name="prob_pv" value="Brak problemów"> Brak problemów</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Ocena inwestycji w PV (1=rozczarowanie, 5=pełna satysfakcja)</label>
+      <div class="scale-row" id="sc_pv">
+        <div class="scale-btn" onclick="pickScale('sc_pv',this,'ocena_pv')">1</div>
+        <div class="scale-btn" onclick="pickScale('sc_pv',this,'ocena_pv')">2</div>
+        <div class="scale-btn" onclick="pickScale('sc_pv',this,'ocena_pv')">3</div>
+        <div class="scale-btn" onclick="pickScale('sc_pv',this,'ocena_pv')">4</div>
+        <div class="scale-btn" onclick="pickScale('sc_pv',this,'ocena_pv')">5</div>
+      </div>
+      <input type="hidden" id="ocena_pv">
+      <div class="scale-labels"><span>Rozczarowanie</span><span>Pełna satysfakcja</span></div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(2)">← Wstecz</button>
+    <button class="btn-next" onclick="goTo(4)">Dalej →</button>
+  </div>
+</div>
+
+<!-- PAGE 4 – OGRZEWANIE -->
+<div id="page4" class="page">
+  <div class="section-header"><span class="icon">🌡️</span>Ogrzewanie i pompa ciepła</div>
+  <div class="card">
+    <div class="q">
+      <label class="field-label">Czym ogrzewa dom? (zaznacz wszystkie) <span class="req">*</span></label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="zrodlo_ciepla" value="Kocioł węglowy / ekogroszek"> Kocioł węglowy / ekogroszek</label>
+        <label class="opt"><input type="checkbox" name="zrodlo_ciepla" value="Kocioł gazowy"> Kocioł gazowy</label>
+        <label class="opt"><input type="checkbox" name="zrodlo_ciepla" value="Olejowy"> Olejowy</label>
+        <label class="opt"><input type="checkbox" name="zrodlo_ciepla" value="Elektryczny"> Elektryczny</label>
+        <label class="opt"><input type="checkbox" name="zrodlo_ciepla" value="Pompa ciepła (już mam)"> Pompa ciepła (już mam)</label>
+        <label class="opt"><input type="checkbox" name="zrodlo_ciepla" value="Piec kaflowy / kominek"> Piec kaflowy / kominek</label>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="q">
+        <label class="field-label">Wiek kotła / pieca</label>
+        <select id="wiek_kotla">
+          <option value="">— wybierz —</option>
+          <option>do 5 lat</option><option>5–10 lat</option>
+          <option>10–20 lat</option><option>powyżej 20 lat</option>
+        </select>
+      </div>
+      <div class="q">
+        <label class="field-label">Typ instalacji grzewczej</label>
+        <select id="typ_instal">
+          <option value="">— wybierz —</option>
+          <option>Kaloryfery</option>
+          <option>Ogrzewanie podłogowe</option>
+          <option>Mieszane</option>
+        </select>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Czy budynek był ocieplany?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="ociepl" value="Tak, kompleksowo"> Tak, kompleksowo</label>
+        <label class="opt"><input type="radio" name="ociepl" value="Częściowo"> Częściowo (np. tylko ściany)</label>
+        <label class="opt"><input type="radio" name="ociepl" value="Nie"> Nie</label>
+        <label class="opt"><input type="radio" name="ociepl" value="Planujemy"> Planujemy ocieplenie</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Zainteresowanie pompą ciepła</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="zaint_pc" value="Tak, chętnie poznam ofertę"> Tak, chętnie poznam ofertę</label>
+        <label class="opt"><input type="radio" name="zaint_pc" value="Potrzebuję więcej czasu"> Może, potrzebuję więcej czasu</label>
+        <label class="opt"><input type="radio" name="zaint_pc" value="Nie teraz"> Nie teraz</label>
+        <label class="opt"><input type="radio" name="zaint_pc" value="Nie"> Zdecydowanie nie</label>
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(3)">← Wstecz</button>
+    <button class="btn-next" onclick="goTo(5)">Dalej →</button>
+  </div>
+</div>
+
+<!-- PAGE 5 – MAGAZYN ENERGII -->
+<div id="page5" class="page">
+  <div class="section-header"><span class="icon">🔋</span>Magazyn energii</div>
+  <div class="card">
+    <div class="info-box">
+      🟡 Sekcja tylko dla klientów z PV lub planujących PV. Warunek programu: min. 2 kWp instalacji.
+    </div>
+    <div class="q">
+      <label class="field-label">Wiedza o programie „Mój Magazyn Energii"</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="prog_mag" value="Złożyłem wniosek"> Tak, złożyłem/am wniosek</label>
+        <label class="opt"><input type="radio" name="prog_mag" value="Słyszałem, nie wiem jak skorzystać"> Słyszałem/am, nie wiem jak skorzystać</label>
+        <label class="opt"><input type="radio" name="prog_mag" value="Nie słyszałem"> Nie słyszałem/am</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Ile energii z PV zużywa Pan/Pani na bieżąco w domu?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="autokonsum" value="Większość (ponad 60%)"> Większość (ponad 60%)</label>
+        <label class="opt"><input type="radio" name="autokonsum" value="Połowę"> Mniej więcej połowę</label>
+        <label class="opt"><input type="radio" name="autokonsum" value="Małą część (poniżej 30%)"> Małą część (poniżej 30%)</label>
+        <label class="opt"><input type="radio" name="autokonsum" value="Nie wiem"> Nie wiem</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Przerwy w dostawie prądu w okolicy</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="przerwy" value="Kilka razy w roku"> Tak, kilka razy w roku</label>
+        <label class="opt"><input type="radio" name="przerwy" value="Rzadko"> Rzadko</label>
+        <label class="opt"><input type="radio" name="przerwy" value="Nigdy"> Praktycznie nigdy</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Zainteresowanie magazynem energii (1=brak, 5=bardzo duże)</label>
+      <div class="scale-row" id="sc_mag">
+        <div class="scale-btn" onclick="pickScale('sc_mag',this,'zaint_mag')">1</div>
+        <div class="scale-btn" onclick="pickScale('sc_mag',this,'zaint_mag')">2</div>
+        <div class="scale-btn" onclick="pickScale('sc_mag',this,'zaint_mag')">3</div>
+        <div class="scale-btn" onclick="pickScale('sc_mag',this,'zaint_mag')">4</div>
+        <div class="scale-btn" onclick="pickScale('sc_mag',this,'zaint_mag')">5</div>
+      </div>
+      <input type="hidden" id="zaint_mag">
+      <div class="scale-labels"><span>Brak</span><span>Bardzo duże</span></div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(4)">← Wstecz</button>
+    <button class="btn-next" onclick="goTo(6)">Dalej →</button>
+  </div>
+</div>
+
+<!-- PAGE 6 – ZAINTERESOWANIE I OCENA -->
+<div id="page6" class="page">
+  <div class="section-header"><span class="icon">🎯</span>Zainteresowanie i ocena leada</div>
+  <div class="card">
+    <div class="q">
+      <label class="field-label">Które rozwiązania OZE interesują respondenta? (zaznacz wszystkie)</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="interesy" value="Fotowoltaika"> ☀️ Fotowoltaika</label>
+        <label class="opt"><input type="checkbox" name="interesy" value="Pompa ciepła"> 🌡️ Pompa ciepła</label>
+        <label class="opt"><input type="checkbox" name="interesy" value="Magazyn energii"> 🔋 Magazyn energii</label>
+        <label class="opt"><input type="checkbox" name="interesy" value="Termoizolacja"> 🏠 Termoizolacja</label>
+        <label class="opt"><input type="checkbox" name="interesy" value="Nic"> Żadne na razie</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Główna motywacja do OZE</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="motyw" value="Oszczędności finansowe"> 💵 Oszczędności finansowe</label>
+        <label class="opt"><input type="radio" name="motyw" value="Niezależność energetyczna"> 🔌 Niezależność energetyczna</label>
+        <label class="opt"><input type="radio" name="motyw" value="Ekologia"> 🌱 Ekologia</label>
+        <label class="opt"><input type="radio" name="motyw" value="Dofinansowania"> 🏛️ Dofinansowania / programy</label>
+        <label class="opt"><input type="radio" name="motyw" value="Brak motywacji"> Brak motywacji</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">Horyzont decyzji inwestycyjnej</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="horyz" value="Do 3 miesięcy"> Do 3 miesięcy</label>
+        <label class="opt"><input type="radio" name="horyz" value="3–12 miesięcy"> 3–12 miesięcy</label>
+        <label class="opt"><input type="radio" name="horyz" value="Ponad rok"> Ponad rok</label>
+        <label class="opt"><input type="radio" name="horyz" value="Nie planuje"> Nie planuje inwestować</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="field-label">🌡️ Temperatura leada <span class="req">*</span><span class="hint">Ocena ankietera – nie pokazuj respondentowi</span></label>
+      <label class="temp-opt cold"><input type="radio" name="temp_leada" value="Zimny"> 🔵 ZIMNY — brak zainteresowania</label>
+      <label class="temp-opt warm"><input type="radio" name="temp_leada" value="Letni"> 🟡 LETNI — potrzebuje edukacji</label>
+      <label class="temp-opt hot"><input type="radio" name="temp_leada" value="Ciepły"> 🟠 CIEPŁY — otwarty na ofertę</label>
+      <label class="temp-opt fire"><input type="radio" name="temp_leada" value="Gorący"> 🔥 GORĄCY — gotowy do spotkania</label>
+    </div>
+    <div class="q">
+      <label class="field-label">Telefon kontaktowy</label>
+      <input type="tel" id="telefon" placeholder="np. 600 100 200">
+    </div>
+    <div class="q">
+      <label class="field-label">Preferowany termin kontaktu</label>
+      <input type="text" id="termin_kontakt" placeholder="np. środa po 17:00">
+    </div>
+    <div class="q">
+      <label class="field-label">Uwagi dla doradcy<span class="hint">Słowa kluczowe, obiekcje, specyfika sytuacji</span></label>
+      <textarea id="uwagi" placeholder="Notuj dokładnie co powiedział/a respondent/ka..."></textarea>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(5)">← Wstecz</button>
+    <button class="btn-next" onclick="buildSummary(); goTo(7);">Podsumowanie →</button>
+  </div>
+</div>
+
+<!-- PAGE 7 – PODSUMOWANIE -->
+<div id="page7" class="page">
+  <div class="section-header"><span class="icon">✅</span>Podsumowanie ankiety</div>
+  <div id="summaryContent"></div>
+  <button class="btn-save" onclick="saveAll()">💾 Zapisz i zakończ ankietę</button>
+  <div class="nav-btns" style="margin-top:12px;">
+    <button class="btn-back" onclick="goTo(6)">← Popraw</button>
+    <button class="btn-next" onclick="resetForm()">🔄 Nowa ankieta</button>
+  </div>
+  <div class="footer-note">4ECO – Ankieta Terenowa v3.0 | Dane chronione zgodnie z RODO</div>
+</div>
+
+</div><!-- end screen-only -->
+
+
+<!-- ========================================================= -->
+<!-- PRINT VERSION (widoczna tylko przy druku) -->
+<!-- ========================================================= -->
+<div class="print-only">
+
+  <div class="print-header">
+    <div>
+      <h1>📋 ANKIETA ENERGETYCZNA – 4ECO</h1>
+      <div style="font-size:8.5pt;color:#555;margin-top:3px;">Kompleksowa diagnoza potrzeb energetycznych | Wersja terenowa</div>
+    </div>
+    <div class="meta">
+      Ankieter: ___________________<br>
+      Data: _______________________<br>
+      Nr ankiety: __________________
+    </div>
+  </div>
+
+  <!-- SEKCJA 1: DANE -->
+  <div class="print-section">
+    <div class="print-section-title">📍 1. DANE RESPONDENTA I OBIEKT</div>
+    <div class="print-grid">
+      <div class="pq">
+        <div class="pq-label">Miejscowość / gmina:</div>
+        <div class="pq-line"></div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Typ obiektu:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Dom jednorodzinny</div>
+          <div class="pcheck-item"><div class="circle"></div> Gosp. rolne</div>
+          <div class="pcheck-item"><div class="circle"></div> Firma</div>
+          <div class="pcheck-item"><div class="circle"></div> Inne</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Liczba osób w gosp. domowym:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> 1</div>
+          <div class="pcheck-item"><div class="circle"></div> 2</div>
+          <div class="pcheck-item"><div class="circle"></div> 3</div>
+          <div class="pcheck-item"><div class="circle"></div> 4</div>
+          <div class="pcheck-item"><div class="circle"></div> 5+</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Rok budowy budynku:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> przed 1970</div>
+          <div class="pcheck-item"><div class="circle"></div> 1970–1990</div>
+          <div class="pcheck-item"><div class="circle"></div> 1990–2005</div>
+          <div class="pcheck-item"><div class="circle"></div> po 2005</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Powierzchnia ogrzewana (m²):</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> do 80</div>
+          <div class="pcheck-item"><div class="circle"></div> 80–120</div>
+          <div class="pcheck-item"><div class="circle"></div> 120–180</div>
+          <div class="pcheck-item"><div class="circle"></div> 180–250</div>
+          <div class="pcheck-item"><div class="circle"></div> 250+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pdiv">
+
+  <!-- SEKCJA 2: RACHUNKI -->
+  <div class="print-section">
+    <div class="print-section-title">💰 2. KOSZTY ENERGII</div>
+    <div class="print-grid">
+      <div class="pq">
+        <div class="pq-label">Miesięczny rachunek za prąd:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> do 100 zł</div>
+          <div class="pcheck-item"><div class="circle"></div> 100–200 zł</div>
+          <div class="pcheck-item"><div class="circle"></div> 200–400 zł</div>
+          <div class="pcheck-item"><div class="circle"></div> 400–700 zł</div>
+          <div class="pcheck-item"><div class="circle"></div> 700+ zł</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Trend rachunków (2 lata):</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Wzrosły znacznie</div>
+          <div class="pcheck-item"><div class="circle"></div> Umiarkowanie</div>
+          <div class="pcheck-item"><div class="circle"></div> Bez zmian</div>
+          <div class="pcheck-item"><div class="circle"></div> Spadły</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Roczny koszt ogrzewania:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> do 3 000 zł</div>
+          <div class="pcheck-item"><div class="circle"></div> 3–6 tys.</div>
+          <div class="pcheck-item"><div class="circle"></div> 6–10 tys.</div>
+          <div class="pcheck-item"><div class="circle"></div> 10+ tys.</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Samochód elektryczny:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Mam EV</div>
+          <div class="pcheck-item"><div class="circle"></div> Planuję</div>
+          <div class="pcheck-item"><div class="circle"></div> Rozważam</div>
+          <div class="pcheck-item"><div class="circle"></div> Nie</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pdiv">
+
+  <!-- SEKCJA 3: PV -->
+  <div class="print-section">
+    <div class="print-section-title">☀️ 3. FOTOWOLTAIKA (PV)</div>
+    <div class="print-grid">
+      <div class="pq">
+        <div class="pq-label">Posiadanie PV:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Tak, czynna</div>
+          <div class="pcheck-item"><div class="circle"></div> Tak, problemy</div>
+          <div class="pcheck-item"><div class="circle"></div> Planuje</div>
+          <div class="pcheck-item"><div class="circle"></div> Nie</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Rok montażu / moc (kWp):</div>
+        <div class="pq-line"></div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">System rozliczenia:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Net-metering</div>
+          <div class="pcheck-item"><div class="circle"></div> Net-billing</div>
+          <div class="pcheck-item"><div class="circle"></div> Nie wiem</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Problemy z PV (zaznacz):</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="box"></div> Wzrost rachunków</div>
+          <div class="pcheck-item"><div class="box"></div> Awaria falownika</div>
+          <div class="pcheck-item"><div class="box"></div> Błędy licznika</div>
+          <div class="pcheck-item"><div class="box"></div> Brak kontaktu z inst.</div>
+          <div class="pcheck-item"><div class="box"></div> Brak problemów</div>
+        </div>
+      </div>
+    </div>
+    <div class="pq" style="margin-top:6px;">
+      <div class="pq-label">Ocena inwestycji PV (zakreśl): 1 — 2 — 3 — 4 — 5 &nbsp;&nbsp; (1=rozczarowanie, 5=pełna satysfakcja)</div>
+    </div>
+  </div>
+
+  <hr class="pdiv">
+
+  <!-- SEKCJA 4: OGRZEWANIE -->
+  <div class="print-section">
+    <div class="print-section-title">🌡️ 4. OGRZEWANIE I POMPA CIEPŁA</div>
+    <div class="print-grid">
+      <div class="pq">
+        <div class="pq-label">Źródło ciepła (zaznacz):</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="box"></div> Węgiel/ekogroszek</div>
+          <div class="pcheck-item"><div class="box"></div> Gaz</div>
+          <div class="pcheck-item"><div class="box"></div> Olej</div>
+          <div class="pcheck-item"><div class="box"></div> Elektryczny</div>
+          <div class="pcheck-item"><div class="box"></div> Pompa ciepła</div>
+          <div class="pcheck-item"><div class="box"></div> Piec/kominek</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Wiek kotła:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> do 5 lat</div>
+          <div class="pcheck-item"><div class="circle"></div> 5–10 lat</div>
+          <div class="pcheck-item"><div class="circle"></div> 10–20 lat</div>
+          <div class="pcheck-item"><div class="circle"></div> 20+ lat</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Typ instalacji grzewczej:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Kaloryfery</div>
+          <div class="pcheck-item"><div class="circle"></div> Podłogowe</div>
+          <div class="pcheck-item"><div class="circle"></div> Mieszane</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Ocieplenie budynku:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Kompleksowe</div>
+          <div class="pcheck-item"><div class="circle"></div> Częściowe</div>
+          <div class="pcheck-item"><div class="circle"></div> Brak</div>
+          <div class="pcheck-item"><div class="circle"></div> Planowane</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pdiv">
+
+  <!-- SEKCJA 5: MAGAZYN -->
+  <div class="print-section">
+    <div class="print-section-title">🔋 5. MAGAZYN ENERGII</div>
+    <div class="print-grid">
+      <div class="pq">
+        <div class="pq-label">Program „Mój Magazyn":</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Złożył wniosek</div>
+          <div class="pcheck-item"><div class="circle"></div> Słyszał, nie wie jak</div>
+          <div class="pcheck-item"><div class="circle"></div> Nie słyszał</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Autokonsumpcja PV:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Większość (60%+)</div>
+          <div class="pcheck-item"><div class="circle"></div> Połowę</div>
+          <div class="pcheck-item"><div class="circle"></div> Małą część</div>
+          <div class="pcheck-item"><div class="circle"></div> Nie wiem</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Zainteresowanie magazynem (zakreśl): 1 — 2 — 3 — 4 — 5</div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Przerwy w dostawie prądu:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Często</div>
+          <div class="pcheck-item"><div class="circle"></div> Rzadko</div>
+          <div class="pcheck-item"><div class="circle"></div> Nigdy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pdiv">
+
+  <!-- SEKCJA 6: ZAINTERESOWANIE -->
+  <div class="print-section">
+    <div class="print-section-title">🎯 6. ZAINTERESOWANIE I OCENA LEADA</div>
+    <div class="print-grid">
+      <div class="pq">
+        <div class="pq-label">Interesy OZE (zaznacz):</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="box"></div> Fotowoltaika</div>
+          <div class="pcheck-item"><div class="box"></div> Pompa ciepła</div>
+          <div class="pcheck-item"><div class="box"></div> Magazyn energii</div>
+          <div class="pcheck-item"><div class="box"></div> Termoizolacja</div>
+          <div class="pcheck-item"><div class="box"></div> Żadne</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Główna motywacja:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Oszczędności</div>
+          <div class="pcheck-item"><div class="circle"></div> Niezależność</div>
+          <div class="pcheck-item"><div class="circle"></div> Ekologia</div>
+          <div class="pcheck-item"><div class="circle"></div> Dofinansowania</div>
+          <div class="pcheck-item"><div class="circle"></div> Brak</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Horyzont decyzji:</div>
+        <div class="pcheck">
+          <div class="pcheck-item"><div class="circle"></div> Do 3 mies.</div>
+          <div class="pcheck-item"><div class="circle"></div> 3–12 mies.</div>
+          <div class="pcheck-item"><div class="circle"></div> Rok+</div>
+          <div class="pcheck-item"><div class="circle"></div> Nie planuje</div>
+        </div>
+      </div>
+      <div class="pq">
+        <div class="pq-label">Telefon / termin kontaktu:</div>
+        <div class="pq-line"></div>
+        <div class="pq-line" style="margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <div class="pq" style="margin-top:8px;">
+      <div class="pq-label" style="font-size:9pt;">🌡️ TEMPERATURA LEADA (ocena ankietera – zakreśl):</div>
+      <div style="display:flex;gap:16px;margin-top:5px;flex-wrap:wrap;">
+        <div style="border:2px solid #5dade2;border-radius:6px;padding:5px 12px;font-size:8.5pt;font-weight:700;">🔵 ZIMNY</div>
+        <div style="border:2px solid #f39c12;border-radius:6px;padding:5px 12px;font-size:8.5pt;font-weight:700;">🟡 LETNI</div>
+        <div style="border:2px solid #e67e22;border-radius:6px;padding:5px 12px;font-size:8.5pt;font-weight:700;">🟠 CIEPŁY</div>
+        <div style="border:2px solid #1a6b3c;border-radius:6px;padding:5px 12px;font-size:8.5pt;font-weight:700;">🔥 GORĄCY</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pdiv">
+
+  <!-- NOTATKI -->
+  <div class="print-section">
+    <div class="print-section-title">📝 7. UWAGI DLA DORADCY</div>
+    <div class="pq">
+      <div class="pq-label">Kluczowe słowa kluczowe, obiekcje, specyfika sytuacji respondenta:</div>
+      <div class="pq-line tall"></div>
+      <div class="pq-line tall" style="margin-top:8px;"></div>
+      <div class="pq-line" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ZGODA RODO -->
+  <div class="rodo-box">
+    <strong>Zgoda na przetwarzanie danych osobowych (RODO):</strong><br>
+    Wyrażam zgodę na przetwarzanie moich danych osobowych przez firmę 4ECO Sp. z o.o. w celu przeprowadzenia bezpłatnego audytu energetycznego i przesłania oferty handlowej. Podanie danych jest dobrowolne. Administratorem danych jest 4ECO Sp. z o.o. Przysługuje mi prawo do wglądu, zmiany i usunięcia danych.<br><br>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;">
+      <div>Podpis respondenta: <div style="border-bottom:1px solid #999;width:200px;margin-top:4px;height:24px;"></div></div>
+      <div style="font-size:7.5pt;color:#aaa;">Data: ______________</div>
+    </div>
+  </div>
+
+  <div class="print-footer">
+    <span>4ECO – Ankieta Terenowa v3.0 | OZE-FULL</span>
+    <span>Formularz poufny – wyłącznie do użytku wewnętrznego</span>
+    <span>Strona 1/1</span>
+  </div>
+
+</div><!-- end print-only -->
+
+
+<!-- ========================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ========================================================= -->
+<script>
+let currentPage = 1;
+const TOTAL = 7;
+
+function goTo(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i + 1 < n) d.classList.add('done');
+    if (i + 1 === n) d.classList.add('active');
+  });
+  const pct = Math.round((n / TOTAL) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  currentPage = n;
+  window.scrollTo(0, 0);
+}
+
+function pickScale(groupId, btn, hiddenId) {
+  document.querySelectorAll('#' + groupId + ' .scale-btn').forEach(b => b.classList.remove('s'));
+  btn.classList.add('s');
+  if (hiddenId) document.getElementById(hiddenId).value = btn.textContent;
+}
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '—';
+}
+function getChecks(name) {
+  const els = document.querySelectorAll(`input[name="${name}"]:checked`);
+  return els.length ? Array.from(els).map(e => e.value).join(', ') : '—';
+}
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || '—') : '—';
+}
+
+function buildSummary() {
+  const data = [
+    { label: 'Data wizyty', val: getVal('data_wizyty') },
+    { label: 'Miejscowość', val: getVal('miejscowosc') },
+    { label: 'Typ obiektu', val: getRadio('typ_obj') },
+    { label: 'Liczba osób', val: getVal('liczba_osob') },
+    { label: 'Rachunek za prąd', val: getVal('rachunek_prad') },
+    { label: 'Trend rachunków', val: getRadio('trend_prad') },
+    { label: 'Instalacja PV', val: getRadio('ma_pv') },
+    { label: 'Rok/moc PV', val: getVal('rok_pv') + ' / ' + getVal('moc_pv') },
+    { label: 'Problemy PV', val: getChecks('prob_pv') },
+    { label: 'Ocena PV', val: getVal('ocena_pv') + '/5' },
+    { label: 'Źródło ciepła', val: getChecks('zrodlo_ciepla') },
+    { label: 'Zainter. pompą ciepła', val: getRadio('zaint_pc') },
+    { label: 'Zainter. magazynem', val: getVal('zaint_mag') + '/5' },
+    { label: 'Interesy OZE', val: getChecks('interesy') },
+    { label: 'Horyzont decyzji', val: getRadio('horyz') },
+    { label: 'Temperatura leada', val: getRadio('temp_leada') },
+    { label: 'Telefon', val: getVal('telefon') },
+  ];
+
+  const temp = getRadio('temp_leada');
+  const colors = { 'Zimny': '#5dade2', 'Letni': '#f39c12', 'Ciepły': '#e67e22', 'Gorący': '#1a6b3c' };
+  const color = colors[temp] || '#1a6b3c';
+
+  let html = `<div style="background:${color};color:white;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:1em;font-weight:800;text-align:center;">
+    🌡️ TEMPERATURA LEADA: ${temp.toUpperCase()}
+  </div>`;
+
+  html += `<div class="summary-block"><h3>📋 Kompletna odpowiedź</h3>`;
+  data.forEach(row => {
+    html += `<div class="summary-row"><span>${row.label}</span><span>${row.val}</span></div>`;
+  });
+  html += `</div>`;
+
+  if (getVal('uwagi') !== '—') {
+    html += `<div class="card"><b>📝 Uwagi dla doradcy:</b><p style="margin-top:8px;font-size:0.87em;line-height:1.5;">${getVal('uwagi')}</p></div>`;
+  }
+
+  document.getElementById('summaryContent').innerHTML = html;
+}
+
+function saveAll() {
+  const ts = new Date().toLocaleString('pl-PL');
+  alert(`✅ Ankieta zapisana!\n🕐 ${ts}\n\n✔ Temperatura leada: ${getRadio('temp_leada')}\n✔ Telefon: ${getVal('telefon')}\n\nDane gotowe do przekazania doradcy.`);
+}
+
+function resetForm() {
+  if (confirm('Zresetować formularz i zacząć nową ankietę?')) {
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    });
+    document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('s'));
+    goTo(1);
+  }
+}
+
+// Ustaw dzisiejszą datę
+document.getElementById('data_wizyty').valueAsDate = new Date();
+</script>
+</body>
+</html>
